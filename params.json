@@ -1,0 +1,40 @@
+{
+  "_comment": "流水线运行参数。run.py 会自动读取此文件，命令行参数会覆盖此处的值。",
+
+  "source": "mynoisy.wav",
+  "ref": "myclear.wav",
+
+  "target": {
+    "x": 0.5,
+    "y": 0.3,
+    "z": 0.2,
+    "_comment": "听者位置（笛卡尔坐标）: x=右, y=前, z=上, 单位=米"
+  },
+
+  "source_pos": {
+    "x": 0.1,
+    "y": 0.1,
+    "z": 0.1,
+    "_comment": "声源位置（用于 NeRAF RIR 生成）: x=右, y=前, z=上, 单位=米"
+  },
+
+  "helix": {
+    "direction": "front",
+    "elevation": "level",
+    "distance": "mid",
+    "_comment": "Helix 离散空间参数（仅当不使用 NeRAF RIR 时生效）。",
+    "_direction_choices": ["front", "front-right", "right", "back-right", "back", "back-left", "left", "front-left"],
+    "_elevation_choices": ["down", "level", "up"],
+    "_distance_choices": ["near", "mid", "far"]
+  },
+
+  "nerf_scene": "room_2",
+  "_nerf_scene_choices": ["EmptyRoom", "FurnishedRoom", "apartment_1", "apartment_2", "frl_apartment_2", "frl_apartment_4", "office_4", "room_2"],
+
+  "device": "cpu",
+  "_device_choices": ["cpu", "cuda"],
+
+  "output_dir": "runs",
+  "run_id": "room_2_better",
+  "skip_setup": false
+}

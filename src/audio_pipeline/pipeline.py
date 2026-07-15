@@ -91,6 +91,7 @@ def run_pipeline(
     source_media: str | Path | None = None,
     target_reference: str | Path | None = None,
     target_position: TargetPosition | None = None,
+    source_position: tuple[float, float, float] | None = None,
     output_dir: str | Path = "runs",
     run_id: str | None = None,
     overwrite: bool = False,
@@ -105,6 +106,7 @@ def run_pipeline(
         source_media, target_reference = generate_default_samples(run_dir / "sample")
     source_path = assert_local_path(source_media)
     reference_path = assert_local_path(target_reference)
+    source_position = source_position or (0.0, 0.0, 0.0)
     target_position = target_position or TargetPosition(0.0, 1.0, 0.0)
     target_position.validate()
     source, reference = _build_inputs(source_path, reference_path)
@@ -121,8 +123,8 @@ def run_pipeline(
     try:
         if real_model_only:
             require_real_model_configs(configs)
-        if not source.audio_present or source.channel_count != 1:
-            raise ValueError("source media must contain non-silent monaural audio")
+        if not source.audio_present:
+            raise ValueError("source media must contain readable, non-silent audio")
         if reference.quality_status != "valid":
             raise ValueError("target speaker reference must be readable and non-silent")
         clean = extract_target_voice(source_path, reference_path, run_dir / "extraction", configs.get("extraction"))
@@ -132,7 +134,7 @@ def run_pipeline(
         priors = generate_acoustic_priors(
             source_path, run_dir / "acoustic_priors", configs.get("acoustic_priors"),
             target_position=(target_position.x, target_position.y, target_position.z),
-            source_position=(0.0, 0.0, 0.0),
+            source_position=source_position,
         )
         priors = _annotate_stage(priors, configs, real_model_only, allow_fallback)
         run.stages.append(priors)

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/audio-pipeline/metric-thresholds.schema.json",
+  "title": "Metric Threshold Configuration",
+  "description": "Default pass/warn/fail thresholds for all acoustic quality metrics. These are advisory thresholds based on room acoustics and speech processing literature.",
+  "type": "object",
+  "required": ["extraction", "acoustic_priors", "spatialization"],
+  "properties": {
+    "extraction": {
+      "type": "object",
+      "required": ["snr_improvement_db", "segsnr_db", "pearson_correlation"],
+      "properties": {
+        "snr_improvement_db": {
+          "pass_min": 3.0,
+          "warn_min": 0.0,
+          "description": "SNR improvement: output SNR minus input SNR in dB"
+        },
+        "segsnr_db": {
+          "pass_min": 2.0,
+          "warn_min": 0.0,
+          "description": "Segmental SNR averaged over 20ms frames in dB"
+        },
+        "pearson_correlation": {
+          "pass_min": 0.7,
+          "warn_min": 0.4,
+          "description": "Pearson correlation coefficient between output and reference"
+        }
+      }
+    },
+    "acoustic_priors": {
+      "type": "object",
+      "required": ["rt60_s", "edt_s", "c50_db", "drr_db"],
+      "properties": {
+        "rt60_s": {
+          "pass_range": [0.1, 2.0],
+          "warn_below": 0.05,
+          "warn_above": 5.0,
+          "description": "Reverberation time RT60 in seconds"
+        },
+        "edt_s": {
+          "pass_range": [0.05, 1.5],
+          "warn_below": 0.02,
+          "warn_above": 3.0,
+          "description": "Early decay time in seconds"
+        },
+        "c50_db": {
+          "pass_min": -5.0,
+          "warn_min": -10.0,
+          "description": "Clarity index C50 in dB"
+        },
+        "drr_db": {
+          "pass_min": -10.0,
+          "warn_min": -20.0,
+          "description": "Direct-to-reverberant ratio in dB"
+        }
+      }
+    },
+    "spatialization": {
+      "type": "object",
+      "required": ["rms_dbfs", "peak_dbfs", "crest_factor_db", "tail_duration_s"],
+      "properties": {
+        "rms_dbfs": {
+          "pass_range": [-40.0, 0.0],
+          "warn_below": -60.0,
+          "description": "RMS energy in dBFS"
+        },
+        "peak_dbfs": {
+          "pass_range": [-20.0, 0.0],
+          "warn_below": -40.0,
+          "description": "Peak amplitude in dBFS"
+        },
+        "crest_factor_db": {
+          "pass_range": [3.0, 20.0],
+          "warn_above": 25.0,
+          "description": "Crest factor (peak/RMS ratio) in dB"
+        },
+        "tail_duration_s": {
+          "pass_min": 0.05,
+          "warn_min": 0.01,
+          "description": "Estimated convolution tail duration in seconds"
+        }
+      }
+    }
+  }
+}

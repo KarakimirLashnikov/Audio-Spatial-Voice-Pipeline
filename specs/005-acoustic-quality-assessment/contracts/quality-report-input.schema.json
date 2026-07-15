@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/audio-pipeline/quality-report-input.schema.json",
+  "title": "Quality Report Input Contract",
+  "description": "Input contract for the acoustic quality assessment module. Defines what files must exist in a pipeline run directory for the quality report generator to function.",
+  "type": "object",
+  "required": ["run_directory"],
+  "properties": {
+    "run_directory": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path to the pipeline run directory containing run-summary.json and stage artifacts."
+    },
+    "reference_audio": {
+      "type": "string",
+      "description": "Optional path to a clean reference WAV file for extraction quality metrics."
+    },
+    "output_path": {
+      "type": "string",
+      "description": "Path where the HTML report will be written. Defaults to <run_directory>/quality-report.html."
+    }
+  }
+}

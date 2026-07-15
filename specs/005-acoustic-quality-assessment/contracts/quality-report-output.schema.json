@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/audio-pipeline/quality-report-output.schema.json",
+  "title": "Quality Report Output Contract",
+  "description": "Expected structure of the generated HTML report file. The report is a self-contained HTML document with embedded CSS, JS, chart data, and audio.",
+  "type": "object",
+  "required": ["report_id", "run_id", "generated_at", "overall_grade", "stages"],
+  "properties": {
+    "report_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "source_audio": {
+      "type": "object",
+      "required": ["filename", "duration_seconds", "sample_rate_hz", "channel_count"],
+      "properties": {
+        "filename": {"type": "string"},
+        "duration_seconds": {"type": "number", "minimum": 0},
+        "sample_rate_hz": {"type": "integer", "minimum": 1},
+        "channel_count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "reference_audio_provided": {"type": "boolean"},
+    "overall_grade": {"type": "string", "enum": ["pass", "warn", "fail"]},
+    "stages": {
+      "type": "object",
+      "properties": {
+        "extraction": {"$ref": "#/$defs/stage"},
+        "acoustic_priors": {"$ref": "#/$defs/stage"},
+        "spatialization": {"$ref": "#/$defs/stage"}
+      }
+    }
+  },
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "required": ["name", "value", "unit", "status"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "value": {"type": "number"},
+        "unit": {"type": "string"},
+        "status": {"type": "string", "enum": ["pass", "warn", "fail", "na"]},
+        "interpretation": {"type": "string"},
+        "suggestion": {"type": "string"}
+      }
+    },
+    "stage": {
+      "type": "object",
+      "required": ["status", "metrics", "charts"],
+      "properties": {
+        "status": {"type": "string", "enum": ["pass", "warn", "fail", "skipped"]},
+        "artifact_path": {"type": "string"},
+        "artifact_format": {"type": "string", "enum": ["wav", "json", null]},
+        "audio_preview_b64": {"type": "string"},
+        "metrics": {"type": "array", "items": {"$ref": "#/$defs/metric"}},
+        "charts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["chart_id", "chart_type", "title"],
+            "properties": {
+              "chart_id": {"type": "string", "minLength": 1},
+              "chart_type": {"type": "string", "enum": ["waveform", "spectrogram", "decay_curve", "spectrum_comparison"]},
+              "title": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "warnings": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

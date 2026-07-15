@@ -28,6 +28,9 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd.add_argument("--x", type=float, required=True)
     run_cmd.add_argument("--y", type=float, required=True)
     run_cmd.add_argument("--z", type=float, required=True)
+    run_cmd.add_argument("--source-x", type=float, default=0.0, help="声源 X 坐标 (NeRAF RIR)")
+    run_cmd.add_argument("--source-y", type=float, default=0.0, help="声源 Y 坐标 (NeRAF RIR)")
+    run_cmd.add_argument("--source-z", type=float, default=0.0, help="声源 Z 坐标 (NeRAF RIR)")
     run_cmd.add_argument("--unit", default="meters")
     run_cmd.add_argument("--coordinate-convention", default="right-handed: x=right, y=front, z=up")
     run_cmd.add_argument("--model-config")
@@ -77,6 +80,11 @@ def main(argv: list[str] | None = None) -> int:
     scene_validate_cmd.add_argument("--listener-z", type=float)
     scene_validate_cmd.add_argument("--duration-handling", choices=["preserve", "chunk", "trim"], default="preserve")
 
+    quality_cmd = sub.add_parser("quality-report", help="generate acoustic quality assessment report")
+    quality_cmd.add_argument("run_directory", help="pipeline run directory containing run-summary.json")
+    quality_cmd.add_argument("--reference", default=None, help="clean reference WAV for extraction metrics")
+    quality_cmd.add_argument("--output", default=None, help="output HTML path (default: <run_directory>/quality-report.html)")
+
     args = parser.parse_args(argv)
     if args.command == "run":
         from audio_pipeline.pipeline import run_pipeline
@@ -85,6 +93,7 @@ def main(argv: list[str] | None = None) -> int:
             source_media=args.source,
             target_reference=args.reference,
             target_position=_position(args),
+            source_position=(args.source_x, args.source_y, args.source_z),
             output_dir=args.output_dir,
             run_id=args.run_id,
             overwrite=args.overwrite,
@@ -163,6 +172,11 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(json.dumps(report.to_dict(), indent=2))
         return 0 if report.mode != "blocked" else 1
+    if args.command == "quality-report":
+        from audio_pipeline.quality_assessment import generate_quality_report
+
+        generate_quality_report(args.run_directory, args.reference, args.output)
+        return 0
     return 2
 
 
