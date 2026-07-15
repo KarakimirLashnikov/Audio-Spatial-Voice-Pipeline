@@ -13,6 +13,7 @@ except Exception:  # pragma: no cover - optional until dependency installed
     Draft202012Validator = None  # type: ignore[assignment]
 
 RunStatus = Literal["pending", "running", "succeeded", "failed"]
+TrainingStatus = Literal["pending", "validating", "colmap_running", "nerf_training", "neraf_training", "exporting", "completed", "failed", "interrupted"]
 StageName = Literal["extraction", "acoustic_priors", "spatialization", "verification"]
 ArtifactType = Literal["clean_voice", "acoustic_priors", "spatial_audio", "report", "log"]
 VerificationStatus = Literal["passed", "failed"]

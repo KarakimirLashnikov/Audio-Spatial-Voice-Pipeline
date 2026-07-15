@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "data-validation-report.schema.json",
+  "title": "Data Validation Report",
+  "description": "Results of pre-training data quality checks.",
+  "type": "object",
+  "required": ["report_id", "input_path", "input_type", "checks", "overall_status", "created_at"],
+  "properties": {
+    "report_id": { "type": "string" },
+    "input_path": { "type": "string" },
+    "input_type": { "type": "string", "enum": ["image_directory", "video_file"] },
+    "checks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/validationCheck" },
+      "minItems": 5
+    },
+    "overall_status": { "type": "string", "enum": ["pass", "fail", "warning"] },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "validationCheck": {
+      "type": "object",
+      "required": ["name", "status", "detail"],
+      "properties": {
+        "name": { "type": "string", "enum": ["image_sharpness", "feature_coverage", "sfm_registration", "rir_snr", "point_cloud_extent"] },
+        "status": { "type": "string", "enum": ["pass", "fail", "warning"] },
+        "detail": { "type": "string" },
+        "actionable_correction": { "type": ["string", "null"] },
+        "metrics": { "type": "object" }
+      }
+    }
+  }
+}

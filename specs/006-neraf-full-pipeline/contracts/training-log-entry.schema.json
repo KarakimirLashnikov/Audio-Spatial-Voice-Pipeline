@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "training-log-entry.schema.json",
+  "title": "Training Progress Log Entry",
+  "description": "Single record in the JSON Lines training progress log.",
+  "type": "object",
+  "required": ["iteration", "loss", "elapsed_seconds", "gpu_memory_mb", "timestamp"],
+  "properties": {
+    "iteration": { "type": "integer", "minimum": 0 },
+    "loss": { "type": "number" },
+    "psnr": { "type": ["number", "null"] },
+    "elapsed_seconds": { "type": "number", "minimum": 0 },
+    "gpu_memory_mb": { "type": "number", "minimum": 0 },
+    "timestamp": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "gpuInfo": {
+      "type": "object",
+      "required": ["cuda_available", "gpu_name", "vram_total_gb", "cuda_version", "meets_requirement", "min_vram_gb"],
+      "properties": {
+        "cuda_available": { "type": "boolean" },
+        "gpu_name": { "type": "string" },
+        "vram_total_gb": { "type": "number", "minimum": 0 },
+        "vram_free_gb": { "type": "number", "minimum": 0 },
+        "cuda_version": { "type": "string" },
+        "pytorch_cuda_version": { "type": "string" },
+        "meets_requirement": { "type": "boolean" },
+        "min_vram_gb": { "type": "number", "minimum": 0 },
+        "error_message": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

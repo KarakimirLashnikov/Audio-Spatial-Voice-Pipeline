@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "training-run.schema.json",
+  "title": "Training Run State",
+  "description": "State tracking for a single training pipeline execution.",
+  "type": "object",
+  "required": ["run_id", "scene_name", "status", "phases", "output_dir", "training_config_path", "training_log_path", "gpu_info", "created_at"],
+  "properties": {
+    "run_id": { "type": "string" },
+    "scene_name": { "type": "string" },
+    "status": { "type": "string", "enum": ["pending", "validating", "colmap_running", "nerf_training", "neraf_training", "exporting", "completed", "failed", "interrupted"] },
+    "phases": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/phaseStatus" }
+    },
+    "output_dir": { "type": "string" },
+    "training_config_path": { "type": "string" },
+    "colmap_output_path": { "type": ["string", "null"] },
+    "nerf_checkpoint_path": { "type": ["string", "null"] },
+    "neraf_checkpoint_path": { "type": ["string", "null"] },
+    "exported_checkpoint_path": { "type": ["string", "null"] },
+    "training_log_path": { "type": "string" },
+    "gpu_info": { "$ref": "./training-log-entry.schema.json#/$defs/gpuInfo" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "completed_at": { "type": ["string", "null"], "format": "date-time" },
+    "error": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "phaseStatus": {
+      "type": "object",
+      "required": ["phase", "status"],
+      "properties": {
+        "phase": { "type": "string", "enum": ["data_validation", "colmap", "nerf_training", "neraf_training", "export"] },
+        "status": { "type": "string", "enum": ["pending", "running", "succeeded", "failed"] },
+        "started_at": { "type": ["string", "null"], "format": "date-time" },
+        "completed_at": { "type": ["string", "null"], "format": "date-time" },
+        "iterations_completed": { "type": ["integer", "null"] },
+        "iterations_total": { "type": ["integer", "null"] }
+      }
+    }
+  }
+}

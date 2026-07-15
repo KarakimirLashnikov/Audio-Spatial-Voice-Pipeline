@@ -397,6 +397,67 @@ NeRAF 的完整设计目标是 **同时生成声场和视觉新视角**——
 
 这种"先验证后升级"的策略确保: 在获得 GPU 资源前，已经完成了除场景训练外的全部管线开发和调优工作。
 
+## Training Custom NeRAF Scenes
+
+从图像/视频训练自定义 NeRAF 场景，生成可在推理管线中使用的空间音频场景。
+
+### 硬件要求
+
+- **NVIDIA GPU** (CUDA)，≥ 8 GB VRAM（16 GB 推荐）
+- COLMAP 已安装并在 PATH 上
+
+### 安装训练依赖
+
+```bash
+pip install -e ".[training]"
+# COLMAP 需要单独安装: https://colmap.github.io/
+```
+
+### 快速开始
+
+```bash
+# 1. 验证场景数据质量
+python -m audio_pipeline.cli validate-data \
+  --input my_room_photos/ \
+  --output-dir runs/validation
+
+# 2. 训练自定义场景 (数据验证 → COLMAP → NeRF → NeRAF → 导出)
+python -m audio_pipeline.cli train \
+  --input my_room_photos/ \
+  --scene-name my_living_room \
+  --output-dir runs/training \
+  --auto-train
+
+# 3. 使用自定义场景运行推理管线
+python run.py \
+  --source mynoisy.wav \
+  --ref myclean.wav \
+  --nerf-scene my_living_room \
+  --device cuda
+```
+
+### 训练 CLI 命令
+
+| 命令 | 说明 |
+|---|---|
+| `validate-data` | 验证场景数据质量 (图像清晰度、特征覆盖、RIR质量) |
+| `train` | 端到端训练 (验证 → COLMAP → NeRF → NeRAF → 导出) |
+| `export-scene` | 从已完成训练运行中导出场景 checkpoint |
+
+### 恢复中断的训练
+
+```bash
+# 恢复指定运行
+python -m audio_pipeline.cli train --resume train-<id>
+
+# 恢复最新的中断运行
+python -m audio_pipeline.cli train --resume-latest --output-dir runs/training
+```
+
+### 合成声学监督 (无 RIR 测量)
+
+当没有真实 RIR 测量时，系统使用几何声学模拟 (image-source 方法) 作为监督信号。使用 `--no-rir` 运行训练，导出的场景标记为 `supervision: "synthetic"` — 结构检查通过但空间精度较低。
+
 ## 运行测试
 
 ```bash

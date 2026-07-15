@@ -249,6 +249,12 @@ class NeRAFSceneConfig:
     grid: torch.Tensor = torch.empty(0)
     state_dict: dict | None = None
 
+    # Custom scene provenance (for dynamically registered scenes)
+    is_custom: bool = False
+    supervision: str = ""  # "real_rir" or "synthetic"
+    training_run_id: str = ""
+    registration_source: str = ""  # "builtin" or "dynamic_scan"
+
 
 _SCENE_REGISTRY: Dict[str, NeRAFSceneConfig] = {}
 
@@ -557,7 +563,122 @@ def load_neraf_model(scene_name: str, weights_dir: str | Path = "models/neraf/we
         weights_dir: NeRAF weights 目录路径
         device: 推理设备
     """
-    model = NeRAFInferenceModel.from_checkpoint(scene_name, Path(weights_dir))
+    # For custom scenes, weights_dir is the checkpoint file path itself
+    weights_path = Path(weights_dir)
+    if scene_name in _SCENE_REGISTRY and _SCENE_REGISTRY[scene_name].is_custom:
+        cfg = _SCENE_REGISTRY[scene_name]
+        model = NeRAFInferenceModel.from_checkpoint(scene_name, cfg.checkpoint_path.parent)
+    else:
+        model = NeRAFInferenceModel.from_checkpoint(scene_name, weights_path)
     model.to(device)
     model.eval()
     return model
+
+
+# ============================================================================
+# 7. 动态场景注册 (自定义训练场景)
+# ============================================================================
+
+_CUSTOM_SCENES_DIR = Path("models/neraf/custom")
+
+
+def register_custom_scene(
+    name: str,
+    scene_config: NeRAFSceneConfig,
+    checkpoint_path: str | Path,
+) -> NeRAFSceneConfig:
+    """Register a custom-trained scene in the global scene registry.
+
+    Args:
+        name: Scene identifier (used with --nerf-scene).
+        scene_config: NeRAFSceneConfig with scene parameters.
+        checkpoint_path: Path to the exported checkpoint file.
+
+    Returns:
+        The registered NeRAFSceneConfig.
+
+    Raises:
+        ValueError: If a scene with this name is already registered.
+    """
+    if name in _SCENE_REGISTRY:
+        existing = _SCENE_REGISTRY[name]
+        if not existing.is_custom:
+            raise ValueError(
+                f"Cannot register custom scene '{name}': "
+                f"name conflicts with built-in scene. Choose a different name."
+            )
+        # Overwriting an existing custom scene is allowed (re-registration)
+    scene_config.name = name
+    scene_config.checkpoint_path = Path(checkpoint_path)
+    scene_config.is_custom = True
+    scene_config.registration_source = "dynamic_scan"
+    _SCENE_REGISTRY[name] = scene_config
+    return scene_config
+
+
+def _scan_custom_scenes(base_dir: str | Path | None = None) -> list[str]:
+    """Auto-discover exported custom checkpoints from a directory.
+
+    Scans subdirectories of `base_dir` for exported checkpoint files
+    (exported_scene.json + checkpoint.ckpt) and registers them.
+
+    Args:
+        base_dir: Directory to scan. Defaults to models/neraf/custom/.
+
+    Returns:
+        List of newly registered scene names.
+    """
+    import json as _json
+
+    scan_dir = Path(base_dir) if base_dir else _CUSTOM_SCENES_DIR
+    if not scan_dir.exists():
+        return []
+
+    registered: list[str] = []
+    for scene_dir in scan_dir.iterdir():
+        if not scene_dir.is_dir():
+            continue
+        metadata_path = scene_dir / "exported_scene.json"
+        checkpoint_path = scene_dir / "checkpoint.ckpt"
+        if not metadata_path.exists() or not checkpoint_path.exists():
+            continue
+
+        try:
+            metadata = _json.loads(metadata_path.read_text(encoding="utf-8"))
+            scene_name = metadata["scene_name"]
+
+            # Skip if already registered (idempotent)
+            if scene_name in _SCENE_REGISTRY:
+                continue
+
+            cfg = NeRAFSceneConfig(
+                name=scene_name,
+                dataset=metadata.get("dataset_type", "RAF"),
+                fs=metadata["sample_rate"],
+                mic_ch=metadata["mic_ch"],
+                N_freq_stft=metadata.get("N_freq_stft", 513),
+                hop_len=metadata.get("hop_len", 256),
+                win_len=metadata.get("win_len", 512),
+                max_len=metadata.get("max_len", 60),
+                use_grid=True,
+                grid_step=1.0 / 128.0,
+                N_features=metadata.get("N_features", 1024),
+                W_field=metadata.get("W_field", 512),
+                aabb=torch.tensor(metadata.get("aabb", [[-1, -1, -1], [1, 1, 1]])),
+                checkpoint_path=checkpoint_path,
+                is_custom=True,
+                supervision=metadata.get("supervision", "synthetic"),
+                training_run_id=metadata.get("source_training_run", ""),
+                registration_source="dynamic_scan",
+            )
+            _SCENE_REGISTRY[scene_name] = cfg
+            registered.append(scene_name)
+        except Exception:
+            # Skip malformed export directories
+            continue
+
+    return registered
+
+
+# Auto-scan custom scenes at import time
+_scan_custom_scenes()

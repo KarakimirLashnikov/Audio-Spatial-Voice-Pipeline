@@ -15,6 +15,13 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 audio = ["soundfile>=0.12", "scipy>=1.10"]
+training = [
+  "nerfstudio>=1.0",
+  "torch>=2.0",
+  "torchaudio",
+  "opencv-python>=4.8",
+  "pyroomacoustics>=0.7",
+]
 
 [project.scripts]
 audio-pipeline = "audio_pipeline.cli:main"

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "training-config.schema.json",
+  "title": "Training Configuration",
+  "description": "Persisted configuration for a single NeRAF training run.",
+  "type": "object",
+  "required": ["config_id", "scene_name", "input_data_path", "output_dir", "nerf_config", "neraf_config", "hardware"],
+  "properties": {
+    "config_id": { "type": "string" },
+    "scene_name": { "type": "string", "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$" },
+    "input_data_path": { "type": "string" },
+    "rir_path": { "type": ["string", "null"] },
+    "output_dir": { "type": "string" },
+    "nerf_config": {
+      "type": "object",
+      "required": ["model", "max_iterations", "batch_size", "learning_rate", "checkpoint_interval"],
+      "properties": {
+        "model": { "type": "string", "default": "nerfacto" },
+        "max_iterations": { "type": "integer", "minimum": 1, "default": 30000 },
+        "batch_size": { "type": "integer", "minimum": 1 },
+        "learning_rate": { "type": "number", "exclusiveMinimum": 0 },
+        "checkpoint_interval": { "type": "integer", "minimum": 1, "default": 1000 }
+      }
+    },
+    "neraf_config": {
+      "type": "object",
+      "required": ["audio_epochs", "rir_sample_rate", "use_synthetic_supervision"],
+      "properties": {
+        "audio_epochs": { "type": "integer", "minimum": 1, "default": 100 },
+        "rir_sample_rate": { "type": "integer", "enum": [22050, 48000] },
+        "use_synthetic_supervision": { "type": "boolean" }
+      }
+    },
+    "hardware": { "$ref": "./training-log-entry.schema.json#/$defs/gpuInfo" },
+    "colmap_config": {
+      "type": "object",
+      "properties": {
+        "preset": { "type": "string", "default": "standard" },
+        "quality": { "type": "string", "enum": ["low", "medium", "high"], "default": "high" }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  }
+}

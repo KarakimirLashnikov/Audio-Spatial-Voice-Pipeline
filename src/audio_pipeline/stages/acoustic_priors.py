@@ -41,9 +41,19 @@ def _run_neraf_inference(source_position: tuple, listener_position: tuple,
     from audio_pipeline.neraf_adapter import NeRAFInferenceModel
 
     scene_name = model_config.model_checkpoint or "EmptyRoom"
-    # local_asset_path 指向 models/neraf，weights 在其子目录
-    asset_path = Path(model_config.local_asset_path)
-    weights_dir = asset_path / "weights" if asset_path.name == "neraf" else asset_path.parent / "weights"
+
+    # Check if this is a custom-trained scene (registered in _SCENE_REGISTRY with is_custom=True)
+    from audio_pipeline.neraf_adapter import _SCENE_REGISTRY
+    is_custom = scene_name in _SCENE_REGISTRY and _SCENE_REGISTRY[scene_name].is_custom
+
+    if is_custom:
+        # Custom scenes load from their exported checkpoint path
+        custom_cfg = _SCENE_REGISTRY[scene_name]
+        weights_dir = custom_cfg.checkpoint_path.parent
+    else:
+        # Built-in scenes: local_asset_path points to models/neraf, weights in subdirectory
+        asset_path = Path(model_config.local_asset_path)
+        weights_dir = asset_path / "weights" if asset_path.name == "neraf" else asset_path.parent / "weights"
 
     # 设备选择: 优先 cuda, 不可用时降级到 cpu
     preferred = model_config.preferred_device

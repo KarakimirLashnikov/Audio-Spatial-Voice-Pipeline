@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "exported-scene.schema.json",
+  "title": "Exported Scene",
+  "description": "A portable, deployable audio-only scene checkpoint for inference.",
+  "type": "object",
+  "required": ["scene_name", "dataset_type", "sample_rate", "mic_ch", "checkpoint_path", "supervision", "source_training_run", "created_at"],
+  "properties": {
+    "scene_name": { "type": "string", "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$" },
+    "dataset_type": { "type": "string", "enum": ["RAF", "SoundSpaces"] },
+    "sample_rate": { "type": "integer", "enum": [22050, 48000] },
+    "mic_ch": { "type": "integer", "enum": [1, 2] },
+    "N_freq_stft": { "type": "integer" },
+    "hop_len": { "type": "integer" },
+    "win_len": { "type": "integer" },
+    "max_len": { "type": "integer" },
+    "N_features": { "type": "integer", "enum": [1024, 2048] },
+    "W_field": { "type": "integer", "default": 512 },
+    "aabb": {
+      "type": "array",
+      "items": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+      "minItems": 2, "maxItems": 2
+    },
+    "supervision": { "type": "string", "enum": ["real_rir", "synthetic"] },
+    "checkpoint_path": { "type": "string" },
+    "source_training_run": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" }
+  }
+}

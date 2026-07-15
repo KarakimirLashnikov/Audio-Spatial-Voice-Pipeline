@@ -29,6 +29,15 @@ HELIX_DISTANCES = ["near", "mid", "far"]
 NERF_SCENES = ["EmptyRoom", "FurnishedRoom", "apartment_1", "apartment_2", "frl_apartment_2", "frl_apartment_4", "office_4", "room_2"]
 
 
+def _get_available_scenes() -> list[str]:
+    """Return built-in scenes + dynamically registered custom scenes."""
+    try:
+        from audio_pipeline.neraf_adapter import list_available_scenes
+        return list_available_scenes()
+    except ImportError:
+        return list(NERF_SCENES)
+
+
 def _load_params() -> dict:
     if PARAMS_FILE.exists():
         return json.loads(PARAMS_FILE.read_text(encoding="utf-8"))
@@ -89,7 +98,7 @@ def main():
 
     # NeRAF 场景
     parser.add_argument("--nerf-scene", default=params.get("nerf_scene", "EmptyRoom"),
-                        choices=NERF_SCENES, help="NeRAF 预训练场景")
+                        choices=_get_available_scenes(), help="NeRAF 预训练场景")
 
     # 设备 & 输出
     parser.add_argument("--device", default=params.get("device", "cpu"),
