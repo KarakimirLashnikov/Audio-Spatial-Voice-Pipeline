@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stage-artifact.schema.json",
+  "title": "Stage Artifact",
+  "type": "object",
+  "required": ["artifact_id", "stage", "status", "artifact_type", "path"],
+  "properties": {
+    "artifact_id": { "type": "string", "minLength": 1 },
+    "stage": {
+      "enum": ["extraction", "acoustic_priors", "spatialization", "verification"]
+    },
+    "status": { "enum": ["pending", "running", "succeeded", "failed"] },
+    "path": { "type": "string", "minLength": 1 },
+    "artifact_type": {
+      "enum": ["clean_voice", "acoustic_priors", "spatial_audio", "report", "log"]
+    },
+    "format": { "type": "string" },
+    "duration_seconds": { "type": "number", "minimum": 0 },
+    "sample_rate_hz": { "type": "integer", "minimum": 1 },
+    "channel_count": { "type": "integer", "minimum": 1 },
+    "channel_order": {
+      "type": ["string", "null"],
+      "description": "Required for FOA spatial output."
+    },
+    "model_family": { "type": ["string", "null"] },
+    "model_checkpoint": { "type": ["string", "null"] },
+    "model_source": { "type": ["string", "null"] },
+    "usage_constraints": { "type": ["string", "null"] },
+    "preprocessing_summary": { "type": ["string", "null"] },
+    "device": { "type": ["string", "null"] },
+    "progress_events": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "failure_reason": { "type": ["string", "null"] }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "artifact_type": { "const": "spatial_audio" } },
+        "required": ["artifact_type"]
+      },
+      "then": {
+        "required": ["duration_seconds", "sample_rate_hz", "channel_count", "channel_order"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "failed" } },
+        "required": ["status"]
+      },
+      "then": { "required": ["failure_reason"] }
+    }
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "local-model-setup-entry.schema.json",
+  "title": "Local Model Setup Entry",
+  "type": "object",
+  "required": [
+    "model_family",
+    "stage",
+    "model_source",
+    "model_checkpoint",
+    "license_or_usage",
+    "local_asset_path",
+    "preprocessing_summary",
+    "supported_devices",
+    "preferred_device",
+    "allow_fallback",
+    "lightweight_or_4gb_compatible"
+  ],
+  "properties": {
+    "model_family": { "type": "string", "enum": ["ClearerVoice", "NeRAF", "Helix"] },
+    "stage": { "type": "string", "enum": ["extraction", "acoustic_priors", "spatialization"] },
+    "model_source": { "type": "string", "minLength": 1 },
+    "model_checkpoint": { "type": "string", "minLength": 1 },
+    "license_or_usage": { "type": "string", "minLength": 1 },
+    "local_asset_path": {
+      "type": "string",
+      "minLength": 1,
+      "not": { "pattern": "^(https?://|s3://|gs://)" }
+    },
+    "preprocessing_summary": { "type": "string", "minLength": 1 },
+    "supported_devices": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "preferred_device": { "type": "string", "minLength": 1 },
+    "allow_fallback": { "type": "boolean" },
+    "lightweight_or_4gb_compatible": { "type": "boolean" },
+    "estimated_gpu_memory_gb": { "type": ["number", "null"], "minimum": 0 }
+  },
+  "additionalProperties": false
+}

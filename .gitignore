@@ -46,7 +46,19 @@ Thumbs.db
 # Logs
 *.log
 
+# Generated pipeline artifacts and model caches
+runs/
+model_cache/
+models/
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.wav
+*.mp3
+*.flac
+
 # Audio recordings (optional - uncomment to ignore)
 # recordings/
-# *.wav
-# *.mp3

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "model-runtime-status.schema.json",
+  "title": "Model Runtime Status",
+  "type": "object",
+  "required": [
+    "stage",
+    "mode",
+    "status",
+    "selected_device",
+    "asset_resolved",
+    "resource_status",
+    "progress_events"
+  ],
+  "properties": {
+    "stage": {
+      "type": "string",
+      "enum": ["extraction", "acoustic_priors", "spatialization"]
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["real_model", "fallback", "unavailable"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "running", "succeeded", "failed"]
+    },
+    "selected_device": { "type": "string", "minLength": 1 },
+    "asset_resolved": { "type": "boolean" },
+    "resource_status": {
+      "type": "string",
+      "enum": ["available", "insufficient", "unknown"]
+    },
+    "started_at": { "type": ["string", "null"] },
+    "completed_at": { "type": ["string", "null"] },
+    "failure_reason": { "type": ["string", "null"] },
+    "actionable_correction": { "type": ["string", "null"] },
+    "progress_events": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "adapter_config_id": { "type": ["string", "null"] }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "failed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["failure_reason", "actionable_correction"],
+        "properties": {
+          "failure_reason": { "type": "string", "minLength": 1 },
+          "actionable_correction": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "mode": { "const": "unavailable" } },
+        "required": ["mode"]
+      },
+      "then": {
+        "required": ["failure_reason", "actionable_correction"],
+        "properties": {
+          "failure_reason": { "type": "string", "minLength": 1 },
+          "actionable_correction": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

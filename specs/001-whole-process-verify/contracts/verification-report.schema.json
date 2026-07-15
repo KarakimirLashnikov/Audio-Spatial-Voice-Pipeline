@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "verification-report.schema.json",
+  "title": "Verification Report",
+  "type": "object",
+  "required": [
+    "report_id",
+    "run_id",
+    "status",
+    "checks",
+    "mandatory_contract_violations",
+    "artifact_contract_summary"
+  ],
+  "properties": {
+    "report_id": { "type": "string", "minLength": 1 },
+    "run_id": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["passed", "failed"] },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "status", "mandatory"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["passed", "failed", "warning"] },
+          "mandatory": { "type": "boolean" },
+          "details": { "type": "string" },
+          "actionable_correction": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      }
+    },
+    "mandatory_contract_violations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "artifact_contract_summary": {
+      "type": "array",
+      "items": { "$ref": "stage-artifact.schema.json" }
+    },
+    "listening_checklist": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "failed_stage": { "type": ["string", "null"] },
+    "review_time_target_minutes": { "const": 5 }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "failed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "mandatory_contract_violations": { "minItems": 1 }
+        }
+      }
+    }
+  ],
+  "additionalProperties": true
+}

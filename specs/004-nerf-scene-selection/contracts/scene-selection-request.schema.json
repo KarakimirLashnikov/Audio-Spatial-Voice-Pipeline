@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/audio-pipeline/scene-selection-request.schema.json",
+  "title": "Scene Selection Request",
+  "type": "object",
+  "required": ["input_audio_path", "scene_id", "output_dir", "fallback_mode"],
+  "properties": {
+    "input_audio_path": {"type": "string", "minLength": 1},
+    "scene_id": {"type": "string", "minLength": 1},
+    "source_position": {"$ref": "#/$defs/position"},
+    "listener_position": {"$ref": "#/$defs/position"},
+    "duration_handling": {"type": "string", "enum": ["preserve", "chunk", "trim"], "default": "preserve"},
+    "fallback_mode": {"type": "string", "enum": ["allow_fallback", "real_model_only", "report_only"]},
+    "output_dir": {"type": "string", "minLength": 1},
+    "overwrite": {"type": "boolean", "default": false}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "position": {
+      "type": "object",
+      "required": ["x", "y", "z", "unit", "coordinate_convention"],
+      "properties": {
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "z": {"type": "number"},
+        "unit": {"type": "string", "minLength": 1},
+        "coordinate_convention": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  }
+}

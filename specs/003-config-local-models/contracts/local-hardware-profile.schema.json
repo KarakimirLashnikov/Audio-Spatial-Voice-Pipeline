@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "local-hardware-profile.schema.json",
+  "title": "Local Hardware Profile",
+  "type": "object",
+  "required": ["profile_id", "system_memory_gb", "cpu_cores", "gpu_model", "gpu_memory_gb", "permitted_devices"],
+  "properties": {
+    "profile_id": { "type": "string", "minLength": 1 },
+    "system_memory_gb": { "type": "number", "exclusiveMinimum": 0 },
+    "cpu_cores": { "type": "integer", "minimum": 1 },
+    "gpu_model": { "type": "string" },
+    "gpu_memory_gb": { "type": "number", "minimum": 0 },
+    "permitted_devices": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "additionalProperties": false
+}

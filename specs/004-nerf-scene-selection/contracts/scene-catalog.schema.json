@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/audio-pipeline/scene-catalog.schema.json",
+  "title": "Official NeRF Scene Catalog",
+  "type": "object",
+  "required": ["catalog_id", "scenes"],
+  "properties": {
+    "catalog_id": {"type": "string", "minLength": 1},
+    "scenes": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"$ref": "#/$defs/scene"}
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "coordinate": {
+      "type": "object",
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "z": {"type": "number"}
+      },
+      "additionalProperties": false
+    },
+    "bounds": {
+      "type": "object",
+      "required": ["min", "max"],
+      "properties": {
+        "min": {"$ref": "#/$defs/coordinate"},
+        "max": {"$ref": "#/$defs/coordinate"}
+      },
+      "additionalProperties": false
+    },
+    "scene": {
+      "type": "object",
+      "required": [
+        "scene_id",
+        "label",
+        "source",
+        "local_asset_path",
+        "metadata_path",
+        "license_or_usage",
+        "coordinate_convention",
+        "unit",
+        "coordinate_bounds",
+        "status"
+      ],
+      "properties": {
+        "scene_id": {"type": "string", "minLength": 1},
+        "label": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "model_checkpoint": {"type": "string"},
+        "local_asset_path": {"type": "string", "minLength": 1},
+        "metadata_path": {"type": "string", "minLength": 1},
+        "acoustic_prior_path": {"type": "string"},
+        "license_or_usage": {"type": "string", "minLength": 1},
+        "supported_devices": {
+          "type": "array",
+          "items": {"type": "string", "enum": ["cpu", "cuda"]},
+          "uniqueItems": true
+        },
+        "coordinate_convention": {"type": "string", "minLength": 1},
+        "unit": {"type": "string", "minLength": 1},
+        "coordinate_bounds": {"$ref": "#/$defs/bounds"},
+        "resource_notes": {"type": "string"},
+        "status": {"type": "string", "enum": ["ready", "fallback_permitted", "blocked"]}
+      },
+      "additionalProperties": false
+    }
+  }
+}

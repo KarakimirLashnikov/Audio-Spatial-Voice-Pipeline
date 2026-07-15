@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "exported-adapter-config.schema.json",
+  "title": "Exported Adapter Configuration",
+  "type": "object",
+  "required": ["export_id", "readiness_report_path", "output_path", "real_model_only", "adapters"],
+  "properties": {
+    "export_id": { "type": "string", "minLength": 1 },
+    "readiness_report_path": { "type": "string", "minLength": 1 },
+    "output_path": { "type": "string", "minLength": 1 },
+    "real_model_only": { "type": "boolean" },
+    "adapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "../../002-import-true-model/contracts/model-adapter-config.schema.json" }
+    }
+  },
+  "additionalProperties": false
+}

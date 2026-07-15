@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "baseline-comparison.schema.json",
+  "title": "Baseline Comparison",
+  "type": "object",
+  "required": [
+    "comparison_id",
+    "source_run_id",
+    "baseline_run_id",
+    "shared_input_refs",
+    "real_model_report_path",
+    "fallback_report_path",
+    "differences"
+  ],
+  "properties": {
+    "comparison_id": { "type": "string", "minLength": 1 },
+    "source_run_id": { "type": "string", "minLength": 1 },
+    "baseline_run_id": { "type": "string", "minLength": 1 },
+    "shared_input_refs": {
+      "type": "object",
+      "required": ["source_media", "target_speaker_reference", "target_position"],
+      "properties": {
+        "source_media": { "type": "string", "minLength": 1 },
+        "target_speaker_reference": { "type": "string", "minLength": 1 },
+        "target_position": {
+          "type": "object",
+          "required": ["x", "y", "z", "unit", "coordinate_convention"],
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "z": { "type": "number" },
+            "unit": { "type": "string", "minLength": 1 },
+            "coordinate_convention": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "real_model_report_path": { "type": "string", "minLength": 1 },
+    "fallback_report_path": { "type": "string", "minLength": 1 },
+    "differences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "real_model_value", "fallback_value"],
+        "properties": {
+          "field": { "type": "string", "minLength": 1 },
+          "real_model_value": {},
+          "fallback_value": {},
+          "notes": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "review_notes": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}
